@@ -1,0 +1,17 @@
+{
+  "name": "storefinal",
+  "version": "1.0.0",
+  "description": "Chatbot inteligente para una tienda de productos electrónicos",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "mysql2": "^3.24.6",
+    "openai": "^7.65.0"
+  }
+}
