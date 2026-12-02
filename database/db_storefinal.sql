@@ -31,52 +31,6 @@ CREATE TABLE consultados (
     FOREIGN KEY (idproducto) REFERENCES productos(id)
 );
 
-INSERT INTO productos (
-    categoria, marca, modelo, descripcion,
-    garantia, stock, fotografia, metodopago,
-    precio, disponible
-) VALUES
-(
-    'Informática', 'DELL', 'All In One',
-    'Computadora personal todo en uno para oficina y estudios.',
-    '24 meses', 5, 'images/dell-aio.jpg',
-    'visa', 4500.00, TRUE
-),
-(
-    'Informática', 'LOGITECH', 'M90',
-    'Mouse básico USB para computadoras.',
-    '12 meses', 10, 'images/logitech-m90.jpg',
-    'efectivo', 65.00, TRUE
-),
-(
-    'Informática', 'HIGH TICKET', 'PC Gamer',
-    'Computadora de alto rendimiento para videojuegos.',
-    '24 meses', 3, 'images/high-ticket.jpg',
-    'visa', 6500.00, TRUE
-);
-
-INSERT INTO especificaciones (
-    idproducto, especificacion, valor
-) VALUES
-(1, 'Procesador', 'Intel Core i5'),
-(1, 'Memoria RAM', '16 GB'),
-(1, 'Almacenamiento', '512 GB SSD'),
-(1, 'Pantalla', '23.8 pulgadas'),
-(1, 'Sistema operativo', 'Windows 11'),
-(1, 'Tipo de equipo', 'Computadora All In One'),
-
-(2, 'Tipo', 'Mouse óptico'),
-(2, 'Conexión', 'USB con cable'),
-(2, 'Resolución', '1000 DPI'),
-(2, 'Cantidad de botones', '3'),
-(2, 'Compatibilidad', 'Windows, macOS y Linux'),
-
-(3, 'RAM', '32 GB'),
-(3, 'CPU', 'Intel Core i7 14G'),
-(3, 'SSD', '1000 GB'),
-(3, 'Gráfica', '3060 TI'),
-(3, 'Pantalla', '24 pulgadas');
-
 SELECT * FROM productos;
 
 SELECT * FROM especificaciones;

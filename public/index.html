@@ -1,132 +1,83 @@
-
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
-
     <meta charset="UTF-8">
-
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>StoreFinal | Asistente Virtual</title>
-
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+    <meta name="theme-color" content="#101a2b">
+    <title>StoreFinal | Asistente virtual</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Cpath d='M23 8H13l-6 7h10l-8 9h9l8-10H15z' fill='white'/%3E%3C/svg%3E">
     <link rel="stylesheet" href="/css/style.css">
-
+    <script defer src="https://cdn.jsdelivr.net/npm/marked@18.4.0/lib/marked.umd.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/dompurify@3.5.1/dist/purify.min.js"></script>
+    <script defer src="/js/app.js"></script>
 </head>
-
 <body>
-
-    <main class="chat-container">
-
-        <header class="chat-header">
-
-            <div class="header-icon">
-                🛍️
-            </div>
-
-            <div class="header-info">
-
+    <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <symbol id="brand" viewBox="0 0 32 32"><path fill="currentColor" stroke="none" d="M23 6H13L4 17h12l-9 10h11l10-13H15z"/></symbol>
+        <symbol id="bot" viewBox="0 0 24 24"><path d="M12 6V3m-3 0h3M3 12v4m18-4v4"/><rect x="5" y="7" width="14" height="13" rx="4"/><path d="M9 12v1m6-1v1m-5 3h4"/></symbol>
+        <symbol id="person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></symbol>
+        <symbol id="laptop" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="12" rx="2"/><path d="m4 16-2 3a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1l-2-3M10 17h4"/></symbol>
+        <symbol id="compare" viewBox="0 0 24 24"><path d="M4 7h15m-4-4 4 4-4 4M20 17H5m4-4-4 4 4 4"/></symbol>
+        <symbol id="tag" viewBox="0 0 24 24"><path d="M3 4v7l9 9a2 2 0 0 0 3 0l6-6a2 2 0 0 0 0-3l-9-9H5a2 2 0 0 0-2 2Z"/><circle cx="8" cy="7" r="1"/></symbol>
+        <symbol id="diagonal" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></symbol>
+        <symbol id="send" viewBox="0 0 24 24"><path d="m3 10 17-7a1 1 0 0 1 1 1l-7 17-3-8-8-3Zm8 3 9-9"/></symbol>
+        <symbol id="chat" viewBox="0 0 24 24"><path d="M5 3h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-6 4V5a2 2 0 0 1 2-2Z"/><path d="M7 8h10M7 12h6"/></symbol>
+    </svg>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div class="brand">
+                <span class="brand-mark"><svg aria-hidden="true"><use href="#brand"/></svg></span>
                 <h1>StoreFinal</h1>
-
-                <p>
-                    Asistente virtual de productos electrónicos
-                </p>
-
             </div>
-
-            <span class="status-indicator">
-                En línea
-            </span>
-
-        </header>
-
-
-        <section class="chat-content">
-
-            <div class="welcome-message">
-
-                <div class="welcome-icon">
-                    🤖
-                </div>
-
-                <h2>¡Hola! Bienvenido a StoreFinal</h2>
-
-                <p>
-                    Estoy aquí para ayudarte a encontrar
-                    productos, consultar precios y conocer
-                    sus especificaciones técnicas.
-                </p>
-
-            </div>
-
-
-            <div
-                id="chatMessages"
-                class="chat-messages"
-                aria-live="polite"
-            >
-
-                <div class="message assistant-message">
-
-                    <div class="message-avatar">
-                        🤖
+            <p class="app-description">Asistente virtual de productos electrónicos</p>
+            <span class="availability">Asistente disponible</span>
+        </div>
+    </header>
+    <main class="workspace">
+        <section class="conversation" aria-label="Chat con StoreFinal">
+            <div id="thread" class="thread" tabindex="0" aria-label="Contenido de la conversación">
+                <div class="welcome" id="welcome">
+                    <div class="hero">
+                        <img class="hero-image" src="/img/electronica.webp" width="920" height="613" alt="">
+                        <div class="hero-copy">
+                            <div class="assistant-label"><span class="assistant-icon"><svg aria-hidden="true"><use href="#bot"/></svg></span> Asistente StoreFinal</div>
+                            <h2>¿Qué tecnología<br>estás buscando?</h2>
+                            <p>Encuentra productos, compara especificaciones y consulta precios en una sola conversación.</p>
+                        </div>
                     </div>
-
-                    <div class="message-bubble">
-
-                        ¡Hola! ¿Qué producto estás buscando hoy?
-
+                    <h3>¿Por dónde empezamos?</h3>
+                    <div class="suggestions">
+                        <button type="button" class="suggestion" data-prompt="¿Qué laptops tienen disponibles?">
+                            <span class="suggestion-icon"><svg aria-hidden="true"><use href="#laptop"/></svg></span>
+                            <span><strong>Explorar productos</strong><small>Ver laptops disponibles</small></span>
+                            <svg class="arrow" aria-hidden="true"><use href="#diagonal"/></svg>
+                        </button>
+                        <button type="button" class="suggestion" data-prompt="¿Puedes ayudarme a comparar dos productos?">
+                            <span class="suggestion-icon"><svg aria-hidden="true"><use href="#compare"/></svg></span>
+                            <span><strong>Comparar opciones</strong><small>Revisar sus diferencias</small></span>
+                            <svg class="arrow" aria-hidden="true"><use href="#diagonal"/></svg>
+                        </button>
+                        <button type="button" class="suggestion" data-prompt="¿Qué audífonos tienen y cuánto cuestan?">
+                            <span class="suggestion-icon"><svg aria-hidden="true"><use href="#tag"/></svg></span>
+                            <span><strong>Consultar precios</strong><small>Ver precios de audífonos</small></span>
+                            <svg class="arrow" aria-hidden="true"><use href="#diagonal"/></svg>
+                        </button>
                     </div>
-
                 </div>
-
+                <div id="chatMessages" class="messages" role="log" aria-label="Mensajes"></div>
             </div>
-
-
-            <div
-                id="statusMessage"
-                class="status-message"
-                role="status"
-            ></div>
-
-
-            <form id="chatForm" class="chat-form">
-
-                <input
-                    type="text"
-                    id="messageInput"
-                    placeholder="Escribe tu consulta..."
-                    maxlength="4000"
-                    autocomplete="off"
-                    required
-                >
-
-                <button
-                    type="submit"
-                    id="sendButton"
-                >
-                    Enviar
-                </button>
-
-            </form>
-
-            <p class="chat-disclaimer">
-
-                Este asistente brinda información sobre
-                los productos y servicios de la tienda.
-
-            </p>
-
+            <div class="compose-area">
+                <div id="statusMessage" class="status-message" role="status"></div>
+                <form id="chatForm" class="composer">
+                    <textarea id="messageInput" rows="1" maxlength="4000" required aria-label="Tu consulta" aria-describedby="keyboardHint" placeholder="Escribe tu consulta sobre tecnología…"></textarea>
+                    <button type="submit" id="sendButton" class="send" aria-label="Enviar mensaje"><svg aria-hidden="true"><use href="#send"/></svg></button>
+                </form>
+                <div class="composer-footer">
+                    <span><svg aria-hidden="true"><use href="#chat"/></svg> StoreFinal · Asistente de productos electrónicos</span>
+                    <span id="keyboardHint"><kbd>Enter</kbd> para enviar <b>·</b> <kbd>Shift + Enter</kbd> para salto de línea</span>
+                </div>
+            </div>
         </section>
-
     </main>
-
-    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-
-    <script src="https://cdn.jsdelivr.net/npm/dompurify/dist/purify.min.js"></script>
-
-    <script src="/js/app.js"></script>
-
 </body>
-
 </html>
