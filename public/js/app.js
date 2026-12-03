@@ -28,6 +28,61 @@ function mostrarMensaje(contenido, tipo) {
     bubble.className = "message-bubble";
     if (window.marked && window.DOMPurify) {
         bubble.innerHTML = DOMPurify.sanitize(marked.parse(contenido, { breaks: true }));
+        if (tipo === "assistant") {
+            // El modelo agrupa cada producto en una cita Markdown con título.
+            // Transformar solo después de sanitizar; el resto del chat no cambia.
+            for (const bloque of bubble.querySelectorAll(":scope > blockquote")) {
+                if (!bloque.querySelector(":scope > h3")) continue;
+                bloque.classList.add("product-card");
+                const foto = bloque.querySelector("img");
+                if (foto) {
+                    foto.loading = "lazy";
+                    foto.decoding = "async";
+                }
+                for (const parrafo of bloque.querySelectorAll(":scope > p")) {
+                    if (/^S\/\.\d+\.\d{2}$/.test(parrafo.textContent.trim())) {
+                        parrafo.classList.add("product-price");
+                    }
+                }
+                const titulo = bloque.querySelector(":scope > h3");
+                const precio = bloque.querySelector(":scope > .product-price");
+                const cabecera = document.createElement("div");
+                cabecera.className = "product-summary";
+                const texto = document.createElement("div");
+                texto.append(titulo);
+                if (precio) texto.append(precio);
+                if (foto) {
+                    const contenedor = foto.parentElement;
+                    cabecera.append(foto);
+                    if (contenedor !== bloque && !contenedor.textContent.trim() && !contenedor.children.length) contenedor.remove();
+                }
+                cabecera.append(texto);
+                const detalles = document.createElement("details");
+                const resumen = document.createElement("summary");
+                resumen.textContent = "Ver detalles";
+                detalles.append(resumen);
+                while (bloque.firstChild) detalles.append(bloque.firstChild);
+                bloque.append(cabecera);
+                if (detalles.textContent.trim() !== "Ver detalles") bloque.append(detalles);
+            }
+            // Agrupar solo tarjetas consecutivas, sin mover texto explicativo.
+            let grupo = null;
+            for (const nodo of Array.from(bubble.children)) {
+                if (nodo.classList.contains("product-card")) {
+                    if (!grupo) {
+                        grupo = document.createElement("div");
+                        grupo.className = "product-grid";
+                        nodo.before(grupo);
+                    }
+                    grupo.append(nodo);
+                    message.classList.add("product-message");
+                } else if (grupo && nodo.tagName === "HR" && nodo.nextElementSibling?.classList.contains("product-card")) {
+                    nodo.remove();
+                } else {
+                    grupo = null;
+                }
+            }
+        }
     } else {
         bubble.textContent = contenido;
         bubble.style.whiteSpace = "pre-wrap";

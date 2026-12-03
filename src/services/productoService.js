@@ -232,6 +232,7 @@ export async function consultarEspecificaciones(nombreProducto) {
             p.modelo,
             p.categoria,
             p.precio,
+            p.fotografia,
             p.stock,
             p.garantia,
             p.metodopago,

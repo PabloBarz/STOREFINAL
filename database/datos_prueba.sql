@@ -12,23 +12,23 @@ START TRANSACTION;
 -- =====================================================
 
 INSERT INTO productos
-(id, categoria, marca, modelo, descripcion, garantia, stock, metodopago, precio, disponible)
+(id, categoria, marca, modelo, descripcion, garantia, stock, metodopago, precio, disponible, fotografia)
 VALUES
-(1, 'Laptops', 'Aurea', 'Aula 14', 'Laptop ligera para clases y videollamadas.', '12 meses', 12, 'visa', 1499.00, TRUE),
-(2, 'Laptops', 'Nexo', 'Oficina Pro', 'Laptop para programacion y multitarea.', '24 meses', 4, 'efectivo', 3299.00, TRUE),
-(3, 'Laptops', 'Orbita', 'Vector 16', 'Laptop gamer con graficos dedicados.', '24 meses', 3, 'visa', 4899.00, TRUE),
-(4, 'Monitores', 'Aurea', 'Vista 24', 'Monitor para clases y oficina.', '24 meses', 12, 'visa', 449.00, TRUE),
-(5, 'Monitores', 'Orbita', 'Curvo 32', 'Monitor gamer curvo de alta frecuencia.', '24 meses', 3, 'visa', 1299.00, TRUE),
-(6, 'Audifonos', 'Sonora', 'Aire Mini', 'Audifonos inalambricos con estuche de carga.', '12 meses', 18, 'visa', 99.90, TRUE),
-(7, 'Audifonos', 'Orbita', 'Voz USB', 'Audifonos gamer con microfono para juegos en linea.', '12 meses', 11, 'visa', 159.00, TRUE),
-(8, 'Teclados', 'Nexo', 'Escribe 100', 'Teclado de oficina con bloque numerico.', '12 meses', 15, 'visa', 59.90, TRUE),
-(9, 'Teclados', 'Orbita', 'Pulso 75', 'Teclado mecanico compacto para juegos.', '12 meses', 8, 'efectivo', 199.00, TRUE),
-(10, 'Mouse', 'Nexo', 'Punto USB', 'Mouse optico con cable para uso diario.', '12 meses', 24, 'efectivo', 29.90, TRUE),
-(11, 'Mouse', 'Nexo', 'Punto Air', 'Mouse inalambrico silencioso.', '12 meses', 13, 'visa', 69.90, TRUE),
-(12, 'Almacenamiento', 'Bitera', 'Bolsillo 500', 'Unidad SSD externa para copias de seguridad.', '24 meses', 9, 'visa', 229.00, TRUE),
-(13, 'Tablets', 'Aurea', 'Lienzo 10', 'Tablet para lectura y clases virtuales.', '12 meses', 6, 'efectivo', 749.00, TRUE),
-(14, 'Parlantes', 'Sonora', 'Ruta S', 'Parlante portatil resistente a salpicaduras.', '12 meses', 10, 'efectivo', 119.00, TRUE),
-(15, 'Camaras web', 'Nexo', 'Foco Pro', 'Camara web con enfoque automatico para presentaciones.', '12 meses', 6, 'visa', 179.00, TRUE);
+(1, 'Laptops', 'Aurea', 'Aula 14', 'Laptop ligera para clases y videollamadas.', '12 meses', 12, 'visa', 1499.00, TRUE, '/img/productos/1_laptop_asus_aula14.webp'),
+(2, 'Laptops', 'Nexo', 'Oficina Pro', 'Laptop para programacion y multitarea.', '24 meses', 4, 'efectivo', 3299.00, TRUE, '/img/productos/2_laptop_nexo_oficinapro.webp'),
+(3, 'Laptops', 'Orbita', 'Vector 16', 'Laptop gamer con graficos dedicados.', '24 meses', 3, 'visa', 4899.00, TRUE, '/img/productos/3_laptop_orbita_vector16.webp'),
+(4, 'Monitores', 'Aurea', 'Vista 24', 'Monitor para clases y oficina.', '24 meses', 12, 'visa', 449.00, TRUE, '/img/productos/4_monitor_aurea_vista24.jpeg'),
+(5, 'Monitores', 'Orbita', 'Curvo 32', 'Monitor gamer curvo de alta frecuencia.', '24 meses', 3, 'visa', 1299.00, TRUE, '/img/productos/5_monitor_orbita_curvo32.webp'),
+(6, 'Audifonos', 'Sonora', 'Aire Mini', 'Audifonos inalambricos con estuche de carga.', '12 meses', 18, 'visa', 99.90, TRUE, '/img/productos/6_audifono_sonora_airemini.jpeg'),
+(7, 'Audifonos', 'Orbita', 'Voz USB', 'Audifonos gamer con microfono para juegos en linea.', '12 meses', 11, 'visa', 159.00, TRUE, '/img/productos/7_audifono_orbita_vozusb.jpeg'),
+(8, 'Teclados', 'Nexo', 'Escribe 100', 'Teclado de oficina con bloque numerico.', '12 meses', 15, 'visa', 59.90, TRUE, '/img/productos/8_teclado_nexo_escribe100.jpeg'),
+(9, 'Teclados', 'Orbita', 'Pulso 75', 'Teclado mecanico compacto para juegos.', '12 meses', 8, 'efectivo', 199.00, TRUE, '/img/productos/9_teclado_orbita_pulso75.webp'),
+(10, 'Mouse', 'Nexo', 'Punto USB', 'Mouse optico con cable para uso diario.', '12 meses', 24, 'efectivo', 29.90, TRUE, '/img/productos/10_mouse_nexo_puntousb.jpeg'),
+(11, 'Mouse', 'Nexo', 'Punto Air', 'Mouse inalambrico silencioso.', '12 meses', 13, 'visa', 69.90, TRUE, '/img/productos/11_mouse_nexo_puntoair.jpeg'),
+(12, 'Almacenamiento', 'Bitera', 'Bolsillo 500', 'Unidad SSD externa para copias de seguridad.', '24 meses', 9, 'visa', 229.00, TRUE, '/img/productos/12_almacenamiento_bitera_bolsillo500.webp'),
+(13, 'Tablets', 'Aurea', 'Lienzo 10', 'Tablet para lectura y clases virtuales.', '12 meses', 6, 'efectivo', 749.00, TRUE, '/img/productos/13_tablet_aurea_lienzo10.webp'),
+(14, 'Parlantes', 'Sonora', 'Ruta S', 'Parlante portatil resistente a salpicaduras.', '12 meses', 10, 'efectivo', 119.00, TRUE, '/img/productos/14_parlante_sonora_rutas.jpeg'),
+(15, 'Camaras web', 'Nexo', 'Foco Pro', 'Camara web con enfoque automatico para presentaciones.', '12 meses', 6, 'visa', 179.00, TRUE, '/img/productos/15_camara_web_nexo_focopro.webp');
 
 -- =====================================================
 -- 2. INSERT GLOBAL DE ESPECIFICACIONES
