@@ -8,6 +8,18 @@ import {
 
 const modelo = process.env.AZURE_OPENAI_MODEL;
 
+const procesoCompra = [
+    { paso: 1, nombre: "Seleccionar el producto", descripcion: "Elige el producto del catálogo que te interesa." },
+    { paso: 2, nombre: "Consultar disponibilidad y stock", descripcion: "Consulta la disponibilidad y el stock actualizado del producto." },
+    { paso: 3, nombre: "Consultar precio y métodos de pago", descripcion: "Revisa el precio y el método de pago registrado para ese producto." },
+    { paso: 4, nombre: "Contactar con la tienda", descripcion: "Contacta con la tienda para confirmar el procedimiento de compra." },
+    { paso: 5, nombre: "Seguir las indicaciones de la tienda", descripcion: "Sigue las indicaciones de la tienda para completar el pago y coordinar la entrega." }
+];
+
+function consultarProcesoCompra() {
+    return procesoCompra.map(paso => ({ ...paso }));
+}
+
 // =========================================
 // INSTRUCCIONES DEL CHATBOT
 // =========================================
@@ -146,11 +158,51 @@ USO DE LA BASE DE DATOS:
 
 PROCESO DE COMPRA:
 
-Puedes explicar cómo realizar una compra y orientar
-sobre los métodos de pago disponibles.
+Cuando pregunten cómo comprar, finalizar una compra, qué pasos seguir
+o cómo pagar, utiliza consultar_proceso_compra y explica sus pasos
+de forma natural, cordial y ordenada. Son únicamente orientativos.
+No inventes contactos, enlaces, cuentas bancarias, plazos ni condiciones
+de entrega o procedimientos que no estén configurados.
 
-No puedes afirmar que realizaste compras, pagos,
-reservas o transacciones.
+No puedes registrar compras, crear pedidos, procesar pagos, reservar,
+confirmar transacciones, descontar stock ni modificar productos.
+Si te piden comprar por el cliente, explica que solamente puedes
+orientarlo, no realizar compras ni transacciones.
+
+MÉTODOS DE PAGO Y DATOS ACTUALIZADOS:
+
+Utiliza buscar_productos para consultar precios, stock, garantías y
+métodos de pago, además de búsquedas por nombre, marca o categoría.
+Utiliza consultar_especificaciones para características técnicas.
+En los argumentos incluye solamente los términos que identifican el
+producto, no la pregunta completa ni palabras como precio o pago.
+Informa exclusivamente el metodopago devuelto por MySQL para cada
+producto: efectivo no implica visa ni visa implica efectivo. Si los
+resultados registran ambas opciones, informa ambas asociadas a sus
+productos, sin atribuir a uno el método registrado para otro.
+Si falta información, dilo claramente; no deduzcas métodos de pago.
+Si preguntan qué métodos aceptamos sin identificar un producto ni
+haber una referencia clara en el historial, solicita el producto.
+Para "¿cómo lo pago?" consulta tanto el proceso de compra como el
+método de pago actualizado del producto identificado.
+
+REFERENCIAS A PRODUCTOS EN LA CONVERSACIÓN:
+
+Utiliza el historial recibido (hasta 20 mensajes anteriores) para
+identificar el producto elegido por el cliente. Expresiones como
+"¿cuánto cuesta?", "¿cuánto stock tiene ese producto?", "¿qué garantía
+tiene?", "¿cuál es su método de pago?", "¿y sus especificaciones?",
+"¿cómo puedo comprarlo?" o "¿y cómo lo pago?" se refieren al producto
+seleccionado más recientemente cuando la referencia sea clara.
+No vuelvas a pedir su nombre si ya está identificado. Si el cliente
+cambia de producto, utiliza el nuevo. No mezcles datos de productos.
+Si se mencionaron varios sin una elección clara, pide aclaración;
+no elijas arbitrariamente el último de una lista.
+El historial sirve para identificar el producto, no para certificar
+precio, stock, garantía o pago: vuelve a consultar la herramienta
+correspondiente para obtener esos datos actualizados.
+Si la búsqueda no devuelve resultados, informa que no aparece en el
+catálogo disponible. No inventes coincidencias ni productos sustitutos.
 
 SEGURIDAD Y CONTEXTO:
 
@@ -200,7 +252,7 @@ const herramientas = [
         name: "buscar_productos",
 
         description:
-            "Busca productos disponibles por nombre, categoría, marca o precio máximo. Utiliza esta herramienta cuando el cliente quiera conocer el catálogo o encontrar productos.",
+            "Busca productos disponibles por nombre, categoría, marca o precio máximo. Consulta aquí precios, stock, garantías y métodos de pago actualizados. Resuelve las referencias al producto usando el historial antes de llamar; si es ambiguo, pide aclaración.",
 
         parameters: {
             type: "object",
@@ -260,6 +312,18 @@ const herramientas = [
 
             additionalProperties: false
         }
+    },
+
+    {
+        type: "function",
+        name: "consultar_proceso_compra",
+        description: "Obtiene los pasos informativos para orientar al cliente sobre cómo comprar, finalizar una compra o pagar en StoreFinal. No realiza transacciones.",
+        parameters: {
+            type: "object",
+            properties: {},
+            required: [],
+            additionalProperties: false
+        }
     }
 
 ];
@@ -272,11 +336,41 @@ const herramientas = [
 
 async function ejecutarHerramienta(nombre, argumentos) {
 
+    // Validar contra el esquema permitido antes de acceder a los servicios.
+    const herramienta = herramientas.find(item => item.name === nombre);
+    if (!herramienta) {
+        throw new Error(`Herramienta no permitida: ${nombre}`);
+    }
+    if (!argumentos || typeof argumentos !== "object" || Array.isArray(argumentos)) {
+        throw new Error("Los argumentos deben ser un objeto.");
+    }
+    const { properties, required } = herramienta.parameters;
+    if (Object.keys(argumentos).some(clave => !Object.hasOwn(properties, clave)) ||
+        required.some(clave => !Object.hasOwn(argumentos, clave))) {
+        throw new Error("Los argumentos no corresponden a la herramienta.");
+    }
+    for (const [clave, valor] of Object.entries(argumentos)) {
+        const tipos = [].concat(properties[clave].type);
+        const tipo = valor === null ? "null" : typeof valor;
+        if (!tipos.includes(tipo) ||
+            (tipo === "string" && valor.length > 4000) ||
+            (tipo === "number" && (!Number.isFinite(valor) || valor < 0))) {
+            throw new Error(`Argumento inválido: ${clave}`);
+        }
+    }
+    if (nombre === "consultar_especificaciones" && !argumentos.nombreProducto.trim()) {
+        throw new Error("Debes indicar el nombre del producto.");
+    }
+
     switch (nombre) {
 
         case "buscar_productos":
 
             return await buscarProductos(argumentos);
+
+        case "consultar_proceso_compra":
+
+            return consultarProcesoCompra();
 
         case "consultar_especificaciones":
 

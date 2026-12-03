@@ -44,6 +44,16 @@ export async function buscarProductos({
     precioMaximo = null
 } = {}) {
 
+    for (const valor of [termino, categoria, marca]) {
+        if (typeof valor !== "string" || valor.length > 4000) {
+            throw new TypeError("Los filtros deben ser textos de hasta 4000 caracteres.");
+        }
+    }
+    if (precioMaximo !== null &&
+        (typeof precioMaximo !== "number" || !Number.isFinite(precioMaximo) || precioMaximo < 0)) {
+        throw new TypeError("El precio máximo debe ser un número no negativo o null.");
+    }
+
     let sql = `
         SELECT
             id,
@@ -128,6 +138,10 @@ export async function buscarProductos({
 
 export async function consultarEspecificaciones(nombreProducto) {
 
+    if (typeof nombreProducto !== "string" || nombreProducto.length > 4000) {
+        throw new TypeError("El nombre del producto debe ser un texto de hasta 4000 caracteres.");
+    }
+
     const palabras = obtenerPalabras(nombreProducto);
 
     if (palabras.length === 0) {
@@ -146,7 +160,10 @@ export async function consultarEspecificaciones(nombreProducto) {
             marca,
             modelo,
             categoria,
-            precio
+            precio,
+            stock,
+            garantia,
+            metodopago
         FROM productos
         WHERE disponible = TRUE
     `;
@@ -215,6 +232,9 @@ export async function consultarEspecificaciones(nombreProducto) {
             p.modelo,
             p.categoria,
             p.precio,
+            p.stock,
+            p.garantia,
+            p.metodopago,
             e.especificacion,
             e.valor
         FROM productos p
@@ -228,6 +248,13 @@ export async function consultarEspecificaciones(nombreProducto) {
         `,
         [producto.id]
     );
+
+    // Devolver los datos del mismo SELECT que recuperó las especificaciones.
+    if (filas.length === 0) {
+        return { encontrado: false, mensaje: "El producto ya no aparece en el catálogo." };
+    }
+    const { especificacion, valor, ...datosProducto } = filas[0];
+    Object.assign(producto, datosProducto);
 
     // Comprobar si el producto tiene especificaciones.
 
